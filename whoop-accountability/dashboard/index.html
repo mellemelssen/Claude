@@ -3,218 +3,237 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Whoop Accountability — Streak Dashboard</title>
+<title>Whoop Accountability — Daily Movement Log</title>
 <style>
   :root{
     color-scheme: light;
-    --surface-1:      #fcfcfb;
-    --surface-2:      #f9f9f7;
-    --surface-card:   #ffffff;
-    --text-primary:   #0b0b0b;
-    --text-secondary: #52514e;
-    --text-muted:     #898781;
-    --grid:           #e1e0d9;
-    --baseline:       #c3c2b7;
-    --border:         rgba(11,11,11,0.10);
-    --border-strong:  rgba(11,11,11,0.16);
+    --bg:            #f6f4ef;
+    --surface:       #ffffff;
+    --surface-sunk:  #efece3;
+    --ink:           #17160f;
+    --ink-2:         #5c594c;
+    --ink-3:         #8b8878;
+    --border:        rgba(23,22,15,0.09);
+    --border-strong: rgba(23,22,15,0.16);
 
-    --series-1:       #2a78d6;   /* blue — confirmed */
-    --series-1-wash:  #cde2fb;
-    --good:           #0ca30c;
-    --good-wash:      #e3f6e3;
-    --warning:        #fab219;
-    --warning-wash:   #fff3d9;
-    --critical:       #d03b3b;
-    --critical-wash:  #fbe2e2;
-    --neutral-fill:   #eeede8;
+    --gold-rgb:      138,90,8;
+    --gold:          #8a5a08;
+    --teal-rgb:      0,135,111;
+    --teal:          #00876f;
+    --rust-rgb:      156,58,39;
+    --rust:          #9c3a27;
 
-    --shadow: 0 1px 2px rgba(11,11,11,0.04), 0 8px 24px -12px rgba(11,11,11,0.10);
-    --radius-lg: 16px;
-    --radius-md: 10px;
-    --radius-sm: 6px;
+    --shadow: 0 1px 2px rgba(23,22,15,0.04), 0 16px 40px -24px rgba(23,22,15,0.35);
   }
   @media (prefers-color-scheme: dark){
     :root:where(:not([data-theme="light"])){
       color-scheme: dark;
-      --surface-1:      #0d0d0d;
-      --surface-2:      #131313;
-      --surface-card:   #1a1a19;
-      --text-primary:   #ffffff;
-      --text-secondary: #c3c2b7;
-      --text-muted:     #898781;
-      --grid:           #2c2c2a;
-      --baseline:       #383835;
-      --border:         rgba(255,255,255,0.10);
-      --border-strong:  rgba(255,255,255,0.16);
+      --bg:            #121110;
+      --surface:       #18170f;
+      --surface-sunk:  #0e0d09;
+      --ink:           #f5f2e9;
+      --ink-2:         #a9a496;
+      --ink-3:         #726e60;
+      --border:        rgba(245,242,233,0.09);
+      --border-strong: rgba(245,242,233,0.17);
 
-      --series-1:       #3987e5;
-      --series-1-wash:  #16324f;
-      --good:           #0ca30c;
-      --good-wash:      #123112;
-      --warning:        #fab219;
-      --warning-wash:   #3a2c0c;
-      --critical:       #e66767;
-      --critical-wash:  #3a1414;
-      --neutral-fill:   #232322;
+      --gold-rgb:      184,121,15;
+      --gold:          #c98d1f;
+      --teal-rgb:      4,156,136;
+      --teal:          #0fb69d;
+      --rust-rgb:      193,79,58;
+      --rust:          #d0664c;
 
-      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 12px 32px -16px rgba(0,0,0,0.6);
+      --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 20px 48px -24px rgba(0,0,0,0.7);
     }
   }
   :root[data-theme="dark"]{
     color-scheme: dark;
-    --surface-1:      #0d0d0d;
-    --surface-2:      #131313;
-    --surface-card:   #1a1a19;
-    --text-primary:   #ffffff;
-    --text-secondary: #c3c2b7;
-    --text-muted:     #898781;
-    --grid:           #2c2c2a;
-    --baseline:       #383835;
-    --border:         rgba(255,255,255,0.10);
-    --border-strong:  rgba(255,255,255,0.16);
+    --bg:            #121110;
+    --surface:       #18170f;
+    --surface-sunk:  #0e0d09;
+    --ink:           #f5f2e9;
+    --ink-2:         #a9a496;
+    --ink-3:         #726e60;
+    --border:        rgba(245,242,233,0.09);
+    --border-strong: rgba(245,242,233,0.17);
 
-    --series-1:       #3987e5;
-    --series-1-wash:  #16324f;
-    --good:           #0ca30c;
-    --good-wash:      #123112;
-    --warning:        #fab219;
-    --warning-wash:   #3a2c0c;
-    --critical:       #e66767;
-    --critical-wash:  #3a1414;
-    --neutral-fill:   #232322;
+    --gold-rgb:      184,121,15;
+    --gold:          #c98d1f;
+    --teal-rgb:      4,156,136;
+    --teal:          #0fb69d;
+    --rust-rgb:      193,79,58;
+    --rust:          #d0664c;
 
-    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 12px 32px -16px rgba(0,0,0,0.6);
+    --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 20px 48px -24px rgba(0,0,0,0.7);
   }
 
   *{box-sizing:border-box;}
-  html,body{background:var(--surface-2);}
+  html,body{background:var(--bg);}
   body{
-    margin:0; color:var(--text-primary);
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    margin:0; color:var(--ink);
+    font-family: -apple-system, "SF Pro Text", system-ui, "Segoe UI", sans-serif;
     -webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(1100px 480px at 12% -10%, rgba(var(--gold-rgb),0.10), transparent 60%),
+      var(--bg);
   }
-  .page{max-width:960px; margin:0 auto; padding:32px 24px 64px;}
+  .num{ font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
 
-  header.top{display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:28px;}
-  header.top h1{font-size:22px; font-weight:650; margin:0 0 4px; letter-spacing:-0.01em;}
-  header.top .sub{color:var(--text-secondary); font-size:13px; max-width:52ch; line-height:1.5;}
+  .page{max-width:980px; margin:0 auto; padding:44px 26px 72px;}
+
+  /* Masthead */
+  .masthead{display:flex; align-items:flex-start; justify-content:space-between; gap:20px; padding-bottom:22px; margin-bottom:30px; border-bottom:1px solid var(--border);}
+  .masthead-left{display:flex; gap:16px; align-items:flex-start;}
+  .mark{
+    width:42px; height:42px; border-radius:50%; flex:none; margin-top:2px;
+    border:1.5px solid var(--gold); display:flex; align-items:center; justify-content:center;
+    position:relative;
+  }
+  .mark::after{content:""; position:absolute; inset:6px; border-radius:50%; background:var(--gold); opacity:.14;}
+  .mark svg{position:relative; width:18px; height:18px; color:var(--gold);}
+  .eyebrow{font-size:11px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-3); margin-bottom:6px;}
+  .masthead h1{font-size:23px; font-weight:650; margin:0 0 6px; letter-spacing:-0.015em;}
+  .masthead .sub{color:var(--ink-2); font-size:13px; max-width:50ch; line-height:1.55;}
 
   .icon-btn{
-    width:36px; height:36px; border-radius:var(--radius-sm); border:1px solid var(--border);
-    background:var(--surface-card); color:var(--text-secondary); cursor:pointer;
-    display:flex; align-items:center; justify-content:center; flex:none;
+    width:38px; height:38px; border-radius:10px; border:1px solid var(--border); flex:none;
+    background:var(--surface); color:var(--ink-2); cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
     transition:border-color .15s, color .15s;
   }
-  .icon-btn:hover{border-color:var(--border-strong); color:var(--text-primary);}
+  .icon-btn:hover{border-color:var(--border-strong); color:var(--ink);}
 
-  .card{
-    background:var(--surface-card); border:1px solid var(--border); border-radius:var(--radius-lg);
-    box-shadow:var(--shadow);
-  }
+  .card{background:var(--surface); border:1px solid var(--border); border-radius:14px; box-shadow:var(--shadow);}
 
-  /* Settings panel */
-  .settings{
-    display:none; padding:18px 20px; margin-bottom:20px;
-  }
+  /* Settings */
+  .settings{display:none; padding:20px 22px; margin-bottom:22px;}
   .settings.open{display:block;}
   .settings-grid{display:flex; gap:12px; flex-wrap:wrap; align-items:end;}
   .field{flex:1; min-width:220px;}
-  .field label{display:block; font-size:11.5px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:6px;}
+  .field label{display:block; font-size:11px; font-weight:600; color:var(--ink-3); text-transform:uppercase; letter-spacing:.08em; margin-bottom:7px;}
   .field input{
-    width:100%; padding:9px 11px; border-radius:var(--radius-sm); border:1px solid var(--border-strong);
-    background:var(--surface-2); color:var(--text-primary); font-size:13px; font-family:inherit;
+    width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border-strong);
+    background:var(--surface-sunk); color:var(--ink); font-size:13px; font-family:inherit;
   }
-  .field input:focus{outline:2px solid var(--series-1); outline-offset:1px;}
-  .btn{
-    padding:9px 16px; border-radius:var(--radius-sm); border:none; font-size:13px; font-weight:600;
-    cursor:pointer; font-family:inherit; white-space:nowrap;
-  }
-  .btn-primary{background:var(--series-1); color:#fff;}
+  .field input:focus{outline:2px solid var(--gold); outline-offset:1px;}
+  .btn{padding:10px 18px; border-radius:8px; border:none; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; white-space:nowrap;}
+  .btn-primary{background:var(--gold); color:#1a1204;}
   .btn-primary:hover{filter:brightness(1.08);}
-  .btn-ghost{background:transparent; color:var(--text-secondary); border:1px solid var(--border-strong);}
-  .btn-ghost:hover{color:var(--text-primary); border-color:var(--text-muted);}
-  .status-line{font-size:12px; color:var(--text-muted); margin-top:10px;}
-  .status-line.error{color:var(--critical);}
+  .btn-ghost{background:transparent; color:var(--ink-2); border:1px solid var(--border-strong);}
+  .btn-ghost:hover{color:var(--ink); border-color:var(--ink-3);}
+  .status-line{font-size:12px; color:var(--ink-3); margin-top:12px;}
+  .status-line.error{color:var(--rust);}
 
-  /* Stat tiles */
-  .stats{display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; margin-bottom:16px;}
-  @media (max-width:640px){ .stats{grid-template-columns:1fr;} }
-  .stat-tile{padding:20px 20px 18px;}
-  .stat-tile .label{font-size:12px; color:var(--text-secondary); font-weight:600; display:flex; align-items:center; gap:6px; margin-bottom:10px;}
-  .stat-tile .value{font-size:34px; font-weight:650; letter-spacing:-0.02em; line-height:1; display:flex; align-items:baseline; gap:8px;}
-  .stat-tile .value .unit{font-size:14px; font-weight:500; color:var(--text-muted);}
-  .stat-tile .foot{margin-top:10px; font-size:12px; color:var(--text-muted);}
-  .flame{font-size:18px; filter:saturate(1.15);}
+  /* Instrument cluster */
+  .cluster{display:grid; grid-template-columns:1.35fr 1fr; gap:14px; margin-bottom:14px;}
+  @media (max-width:680px){ .cluster{grid-template-columns:1fr;} }
+  .cluster-side{display:flex; flex-direction:column; gap:14px;}
 
-  .meter-track{height:6px; border-radius:99px; background:var(--series-1-wash); margin-top:12px; overflow:hidden;}
-  .meter-fill{height:100%; background:var(--series-1); border-radius:99px; transition:width .4s ease;}
-
-  .section{padding:22px 22px 18px; margin-bottom:16px;}
-  .section-head{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:16px; flex-wrap:wrap;}
-  .section-head h2{font-size:14.5px; font-weight:650; margin:0;}
-  .chip{font-size:11px; font-weight:600; color:var(--text-muted); background:var(--surface-2); border:1px solid var(--border); padding:3px 9px; border-radius:99px;}
-
-  /* Calendar heatmap */
-  .cal-wrap{overflow-x:auto; padding-bottom:4px;}
-  .cal-grid{display:grid; grid-auto-flow:column; grid-template-rows:repeat(7, 15px); gap:3px; width:max-content;}
-  .cal-months{display:grid; grid-auto-flow:column; gap:3px; margin-bottom:6px; width:max-content;}
-  .cal-month-lbl{font-size:10px; color:var(--text-muted); grid-row:1;}
-  .day-cell{
-    width:15px; height:15px; border-radius:3px; background:var(--neutral-fill);
-    position:relative; cursor:default;
+  .hero{padding:26px 28px; display:flex; align-items:center; gap:26px; position:relative; overflow:hidden;}
+  .hero::before{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(135deg, rgba(var(--gold-rgb),0.08), transparent 55%);
   }
-  .day-cell[data-status="goal"]{background:var(--good);}
-  .day-cell[data-status="confirmed"]{background:var(--series-1);}
-  .day-cell[data-status="nudged"]{background:var(--warning);}
-  .day-cell[data-status="missed"]{background:var(--critical); opacity:.55;}
-  .day-cell[data-status="future"]{background:transparent;}
+  .ring-wrap{position:relative; width:104px; height:104px; flex:none;}
+  .ring-wrap svg{width:100%; height:100%; transform:rotate(-90deg);}
+  .ring-track{fill:none; stroke:var(--border-strong); stroke-width:7;}
+  .ring-fill{fill:none; stroke:var(--gold); stroke-width:7; stroke-linecap:round; transition:stroke-dashoffset .5s ease;}
+  .ring-center{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;}
+  .ring-center .n{font-size:30px; font-weight:600; line-height:1;}
+  .ring-center .u{font-size:9.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-3); margin-top:3px;}
+  .hero-copy{position:relative;}
+  .hero-copy .eyebrow{color:var(--gold);}
+  .hero-copy h2{font-size:16px; font-weight:650; margin:0 0 6px;}
+  .hero-copy p{font-size:12.5px; color:var(--ink-2); margin:0; line-height:1.55; max-width:32ch;}
 
-  .legend{display:flex; gap:16px; flex-wrap:wrap; margin-top:14px;}
-  .legend-item{display:flex; align-items:center; gap:7px; font-size:12px; color:var(--text-secondary);}
-  .swatch{width:10px; height:10px; border-radius:3px; flex:none;}
+  .readout{padding:18px 20px;}
+  .readout .label{font-size:11px; font-weight:600; color:var(--ink-3); text-transform:uppercase; letter-spacing:.08em; margin-bottom:10px;}
+  .readout .value{font-size:26px; font-weight:600; letter-spacing:-0.01em; line-height:1; display:flex; align-items:baseline; gap:7px;}
+  .readout .value .unit{font-size:12.5px; font-weight:500; color:var(--ink-3); font-family:inherit;}
+  .readout .foot{margin-top:9px; font-size:11.5px; color:var(--ink-3);}
+  .meter-track{height:5px; border-radius:99px; background:rgba(var(--gold-rgb),0.16); margin-top:12px; overflow:hidden;}
+  .meter-fill{height:100%; background:var(--gold); border-radius:99px; transition:width .4s ease;}
+
+  .week-pips{display:flex; gap:6px; margin-top:12px;}
+  .pip{flex:1; height:22px; border-radius:5px; background:var(--surface-sunk); border:1px solid var(--border); position:relative;}
+  .pip[data-hit="1"]{background:var(--teal); border-color:var(--teal);}
+  .pip .dlbl{position:absolute; bottom:-16px; left:0; right:0; text-align:center; font-size:9px; color:var(--ink-3);}
+
+  .section{padding:24px 24px 20px; margin-bottom:14px;}
+  .section-head{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:18px; flex-wrap:wrap;}
+  .section-head h2{font-size:13.5px; font-weight:650; margin:0;}
+  .section-head .meta{font-size:11.5px; color:var(--ink-3); font-family: ui-monospace, monospace; font-variant-numeric: tabular-nums;}
+
+  /* Heatmap */
+  .cal-wrap{overflow-x:auto; padding-bottom:6px;}
+  .cal-inner{width:max-content;}
+  .cal-months{display:grid; grid-auto-flow:column; gap:3px; margin-bottom:7px; width:max-content;}
+  .cal-month-lbl{font-size:10px; color:var(--ink-3); grid-row:1; font-weight:500;}
+  .cal-grid{display:grid; grid-auto-flow:column; grid-template-rows:repeat(7, 15px); gap:3px; width:max-content;}
+  .day-cell{
+    width:15px; height:15px; border-radius:4px; background:var(--surface-sunk);
+    position:relative; cursor:default; border:1px solid var(--border);
+  }
+  .day-cell[data-empty="1"]{background:transparent; border-color:transparent;}
+  .day-cell[data-ring="confirmed"]{box-shadow:inset 0 0 0 1.5px var(--teal);}
+  .day-cell[data-ring="nudged"]{box-shadow:inset 0 0 0 1.5px var(--rust); opacity:.75;}
+
+  .legend{display:flex; gap:18px; flex-wrap:wrap; margin-top:16px; align-items:center;}
+  .legend-item{display:flex; align-items:center; gap:7px; font-size:11.5px; color:var(--ink-2);}
+  .swatch{width:11px; height:11px; border-radius:3.5px; flex:none; background:var(--surface-sunk); border:1px solid var(--border);}
+  .swatch.ring-confirmed{box-shadow:inset 0 0 0 1.5px var(--teal);}
+  .swatch.ring-nudged{box-shadow:inset 0 0 0 1.5px var(--rust);}
+  .ramp{display:flex; gap:2px; align-items:center; margin-left:2px;}
+  .ramp i{width:11px; height:11px; border-radius:3px; display:block;}
 
   /* Bar chart */
-  .bar-chart{position:relative; height:180px; margin-top:6px; padding-left:40px;}
-  .bar-chart .gridlines{position:absolute; inset:0 0 24px 40px;}
-  .bar-chart .gridline{position:absolute; left:0; right:0; border-top:1px solid var(--grid);}
-  .bar-chart .gridline .tick{position:absolute; left:-40px; top:-6px; width:34px; text-align:right; font-size:10px; color:var(--text-muted);}
-  .bar-chart .goalline{position:absolute; left:0; right:0; border-top:1.5px dashed var(--baseline);}
-  .bar-chart .goalline .tag{position:absolute; right:0; top:-16px; font-size:10px; font-weight:600; color:var(--text-secondary); background:var(--surface-card); padding:0 4px;}
-  .bars-row{position:absolute; left:40px; right:0; bottom:24px; top:0; display:flex; align-items:flex-end; gap:5px;}
+  .bar-chart{position:relative; height:190px; margin-top:8px; padding-left:44px;}
+  .bar-chart .gridlines{position:absolute; inset:0 0 26px 44px;}
+  .bar-chart .gridline{position:absolute; left:0; right:0; border-top:1px solid var(--border);}
+  .bar-chart .gridline .tick{position:absolute; left:-44px; top:-6px; width:38px; text-align:right; font-size:10px; color:var(--ink-3);}
+  .bar-chart .goalline{position:absolute; left:0; right:0; border-top:1.5px dashed var(--teal); opacity:.55;}
+  .bar-chart .goalline .tag{position:absolute; right:0; top:-16px; font-size:9.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--teal); background:var(--surface); padding:0 4px;}
+  .bars-row{position:absolute; left:44px; right:0; bottom:26px; top:0; display:flex; align-items:flex-end; gap:6px;}
   .bar-col{flex:1; height:100%; display:flex; align-items:flex-end; position:relative;}
   .bar{
-    width:100%; max-width:24px; margin:0 auto; border-radius:4px 4px 0 0; background:var(--series-1);
+    width:100%; max-width:22px; margin:0 auto; border-radius:4px 4px 0 0;
+    background:linear-gradient(180deg, rgba(var(--gold-rgb),0.85), rgba(var(--gold-rgb),1));
     min-height:2px; position:relative; transition:filter .12s;
   }
-  .bar[data-hit="goal"]{background:var(--good);}
-  .bar:hover{filter:brightness(1.12);}
-  .bar-label{position:absolute; bottom:-22px; left:0; right:0; text-align:center; font-size:10px; color:var(--text-muted);}
+  .bar[data-hit="goal"]{background:linear-gradient(180deg, var(--teal), var(--teal));}
+  .bar:hover{filter:brightness(1.15);}
+  .bar-label{position:absolute; bottom:-22px; left:0; right:0; text-align:center; font-size:9.5px; color:var(--ink-3); font-family: ui-monospace, monospace;}
 
   .tooltip{
-    position:fixed; pointer-events:none; z-index:50; background:var(--text-primary); color:var(--surface-1);
-    font-size:11.5px; font-weight:500; padding:6px 10px; border-radius:7px; box-shadow:var(--shadow);
-    opacity:0; transform:translate(-50%,-100%) translateY(-8px); transition:opacity .1s;
+    position:fixed; pointer-events:none; z-index:50; background:var(--ink); color:var(--bg);
+    font-size:11.5px; font-weight:500; padding:7px 11px; border-radius:8px; box-shadow:var(--shadow);
+    opacity:0; transform:translate(-50%,-100%) translateY(-9px); transition:opacity .1s;
     white-space:nowrap;
   }
   .tooltip.show{opacity:1;}
-  .tooltip b{font-weight:700;}
+  .tooltip b{font-weight:700; font-family: ui-monospace, monospace;}
 
-  .empty-note{font-size:12px; color:var(--text-muted); padding:2px 0 8px;}
-  footer.foot{text-align:center; font-size:11.5px; color:var(--text-muted); margin-top:28px;}
+  footer.foot{display:flex; align-items:center; justify-content:center; gap:10px; font-size:11px; color:var(--ink-3); margin-top:32px; letter-spacing:.02em;}
+  footer.foot .rule{width:28px; height:1px; background:var(--border-strong);}
 </style>
 </head>
 <body>
 <div class="page">
 
-  <header class="top">
-    <div>
-      <h1>🐾 Whoop Accountability</h1>
-      <div class="sub">Streak, dagelijkse voortgang en trend uit je eigen Supabase-project. Alles wordt alleen in de localStorage van deze browser bewaard.</div>
+  <div class="masthead">
+    <div class="masthead-left">
+      <div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg></div>
+      <div>
+        <div class="eyebrow">Accountability Log · Whoop Integration</div>
+        <h1>Daily Movement</h1>
+        <div class="sub">Streak, voortgang en trend uit je eigen Supabase-project. Alles blijft lokaal in de browser waarin je dit opent.</div>
+      </div>
     </div>
     <button class="icon-btn" id="settingsToggle" title="Instellingen" aria-label="Instellingen">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     </button>
-  </header>
+  </div>
 
   <div class="card settings" id="settingsPanel">
     <div class="settings-grid">
@@ -232,52 +251,63 @@
     <div class="status-line" id="statusMsg">Demo-data actief — vul je eigen Supabase-gegevens in voor live cijfers.</div>
   </div>
 
-  <div class="stats">
-    <div class="card stat-tile">
-      <div class="label"><span class="flame">🔥</span> Streak</div>
-      <div class="value" id="streakStat">–<span class="unit" id="streakUnit"></span></div>
-      <div class="foot">dagen op rij — doel gehaald of ✅ bevestigd</div>
+  <div class="cluster">
+    <div class="card hero">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 104 104">
+          <circle class="ring-track" cx="52" cy="52" r="46"></circle>
+          <circle class="ring-fill" id="ringFill" cx="52" cy="52" r="46" stroke-dasharray="289" stroke-dashoffset="289"></circle>
+        </svg>
+        <div class="ring-center"><div class="n num" id="streakStat">–</div><div class="u" id="streakUnit">dagen</div></div>
+      </div>
+      <div class="hero-copy">
+        <div class="eyebrow">Huidige streak</div>
+        <h2 id="streakHeadline">Bouw je reeks op</h2>
+        <p id="streakSub">Doel gehaald of ✅ bevestigd telt mee voor opeenvolgende dagen.</p>
+      </div>
     </div>
-    <div class="card stat-tile">
-      <div class="label">Vandaag</div>
-      <div class="value" id="todayStat">–<span class="unit">stappen</span></div>
-      <div class="meter-track"><div class="meter-fill" id="todayMeter" style="width:0%"></div></div>
-      <div class="foot" id="todayFoot">van 10.000</div>
-    </div>
-    <div class="card stat-tile">
-      <div class="label">Deze week</div>
-      <div class="value" id="weekStat">–<span class="unit">/ 7</span></div>
-      <div class="foot">dagen geslaagd</div>
+    <div class="cluster-side">
+      <div class="card readout">
+        <div class="label">Vandaag</div>
+        <div class="value"><span class="num" id="todayStat">–</span><span class="unit">stappen</span></div>
+        <div class="meter-track"><div class="meter-fill" id="todayMeter" style="width:0%"></div></div>
+        <div class="foot" id="todayFoot">van 10.000</div>
+      </div>
+      <div class="card readout">
+        <div class="label">Deze week</div>
+        <div class="value"><span class="num" id="weekStat">–</span><span class="unit">/ 7 geslaagd</span></div>
+        <div class="week-pips" id="weekPips"></div>
+      </div>
     </div>
   </div>
 
   <div class="card section">
     <div class="section-head">
-      <h2>Laatste 20 weken</h2>
-      <span class="chip" id="rangeChip">– dagen</span>
+      <h2>Activiteitenlog — 20 weken</h2>
+      <span class="meta" id="rangeChip">140 dagen</span>
     </div>
     <div class="cal-wrap">
-      <div class="cal-months" id="calMonths"></div>
-      <div class="cal-grid" id="calendar"></div>
+      <div class="cal-inner">
+        <div class="cal-months" id="calMonths"></div>
+        <div class="cal-grid" id="calendar"></div>
+      </div>
     </div>
     <div class="legend">
-      <div class="legend-item"><span class="swatch" style="background:var(--good)"></span>Doel gehaald</div>
-      <div class="legend-item"><span class="swatch" style="background:var(--series-1)"></span>✅ bevestigd</div>
-      <div class="legend-item"><span class="swatch" style="background:var(--warning)"></span>Genudged, geen reply</div>
-      <div class="legend-item"><span class="swatch" style="background:var(--critical); opacity:.55"></span>Gemist</div>
-      <div class="legend-item"><span class="swatch" style="background:var(--neutral-fill)"></span>Geen data</div>
+      <span class="legend-item">Intensiteit <span class="ramp" id="rampSwatches"></span> % van doel</span>
+      <span class="legend-item"><span class="swatch ring-confirmed"></span>✅ bevestigd</span>
+      <span class="legend-item"><span class="swatch ring-nudged"></span>genudged, geen reply</span>
     </div>
   </div>
 
   <div class="card section">
     <div class="section-head">
-      <h2>Stappen per dag — laatste 14 dagen</h2>
-      <span class="chip">doel 10.000</span>
+      <h2>Stappen — laatste 14 dagen</h2>
+      <span class="meta">doel 10.000</span>
     </div>
     <div class="bar-chart" id="barChart"></div>
   </div>
 
-  <footer class="foot">whoop-accountability · dashboard/index.html · geen server, geen build-stap</footer>
+  <footer class="foot"><span class="rule"></span>whoop-accountability / dashboard<span class="rule"></span></footer>
 </div>
 
 <div class="tooltip" id="tooltip"></div>
@@ -296,21 +326,10 @@ function showTooltip(el, html){
 }
 function hideTooltip(){ tooltip.classList.remove('show'); }
 
-function localDay(iso){
-  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Amsterdam' }).format(new Date(iso));
-}
-function todayKey(){
-  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Amsterdam' }).format(new Date());
-}
-function daysAgoKey(n){
-  const d = new Date();
-  d.setDate(d.getDate() - n);
-  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Amsterdam' }).format(d);
-}
-function fmtDate(key){
-  const [y,m,d] = key.split('-');
-  return `${d}-${m}-${y}`;
-}
+function localDay(iso){ return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Amsterdam' }).format(new Date(iso)); }
+function todayKey(){ return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Amsterdam' }).format(new Date()); }
+function daysAgoKey(n){ const d = new Date(); d.setDate(d.getDate() - n); return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Amsterdam' }).format(d); }
+function fmtDate(key){ const [y,m,d] = key.split('-'); return `${d}-${m}-${y}`; }
 
 async function fetchSupabase(url, key){
   const headers = { apikey: key, Authorization: `Bearer ${key}` };
@@ -366,74 +385,116 @@ function computeStreak(){
 
 const STATUS_LABEL = { goal:'Doel gehaald', confirmed:'✅ bevestigd', nudged:'Genudged, geen reply', missed:'Gemist', none:'Geen data', future:'' };
 const MONTHS_NL = ['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+const RAMP_STOPS = [0.10, 0.28, 0.48, 0.68, 0.88, 1.0];
+
+function goldAlpha(pct){
+  // pct 0..1+ -> alpha 0.08..1, monotonic sequential ramp
+  const clamped = Math.max(0, Math.min(pct, 1));
+  return 0.08 + clamped * 0.92;
+}
 
 function render(){
   const streak = computeStreak();
-  document.getElementById('streakStat').firstChild.textContent = streak;
-  document.getElementById('streakUnit').textContent = streak === 1 ? ' dag' : ' dagen';
+  document.getElementById('streakStat').textContent = streak;
+  document.getElementById('streakUnit').textContent = streak === 1 ? 'dag' : 'dagen';
+  const ring = document.getElementById('ringFill');
+  const CIRC = 2 * Math.PI * 46;
+  const ringPct = Math.min((streak % 7 === 0 && streak > 0 ? 7 : streak % 7) / 7, 1);
+  ring.setAttribute('stroke-dasharray', CIRC.toFixed(1));
+  ring.setAttribute('stroke-dashoffset', (CIRC * (1 - (streak === 0 ? 0 : ringPct))).toFixed(1));
+  document.getElementById('streakHeadline').textContent = streak === 0 ? 'Bouw je reeks op' : streak < 7 ? `Op weg naar een week` : streak < 30 ? 'Sterke reeks' : 'Uitzonderlijke consistentie';
+  document.getElementById('streakSub').textContent = streak === 0 ? 'Doel gehaald of ✅ bevestigd telt mee voor opeenvolgende dagen.' : `${streak} ${streak === 1 ? 'dag' : 'dagen'} op rij doel gehaald of bevestigd.`;
 
   const todaySteps = stepsForDay(todayKey()) || 0;
-  document.getElementById('todayStat').firstChild.textContent = todaySteps.toLocaleString('nl-NL');
+  document.getElementById('todayStat').textContent = todaySteps.toLocaleString('nl-NL');
   const pct = Math.min((todaySteps / STEP_GOAL) * 100, 100);
   document.getElementById('todayMeter').style.width = pct + '%';
   document.getElementById('todayFoot').textContent = `${pct.toFixed(0)}% van 10.000`;
 
   let weekSuccess = 0;
-  for (let i = 0; i < 7; i++){
-    const s = dayStatus(daysAgoKey(i));
-    if (s === 'goal' || s === 'confirmed') weekSuccess++;
+  const pipsEl = document.getElementById('weekPips');
+  pipsEl.innerHTML = '';
+  const pipDays = ['M','D','W','D','V','Z','Z'];
+  for (let i = 6; i >= 0; i--){
+    const key = daysAgoKey(i);
+    const s = dayStatus(key);
+    const hit = (s === 'goal' || s === 'confirmed');
+    if (hit) weekSuccess++;
+    const pip = document.createElement('div');
+    pip.className = 'pip';
+    if (hit) pip.setAttribute('data-hit','1');
+    const dow = (new Date(key).getUTCDay() + 6) % 7;
+    const lbl = document.createElement('div');
+    lbl.className = 'dlbl'; lbl.textContent = pipDays[dow];
+    pip.appendChild(lbl);
+    pip.addEventListener('mouseenter', () => showTooltip(pip, `<b>${fmtDate(key)}</b> — ${STATUS_LABEL[s]}`));
+    pip.addEventListener('mouseleave', hideTooltip);
+    pipsEl.appendChild(pip);
   }
-  document.getElementById('weekStat').firstChild.textContent = weekSuccess;
+  document.getElementById('weekStat').textContent = weekSuccess;
 
-  // Calendar: 140 days, GitHub-style columns of 7 (Mon-Sun)
+  // Ramp legend swatches
+  const rampEl = document.getElementById('rampSwatches');
+  rampEl.innerHTML = '';
+  RAMP_STOPS.forEach(s => {
+    const i = document.createElement('i');
+    i.style.background = `rgba(var(--gold-rgb), ${goldAlpha(s)})`;
+    rampEl.appendChild(i);
+  });
+
+  // Calendar
   const DAYS = 140;
   const cal = document.getElementById('calendar');
   const monthsRow = document.getElementById('calMonths');
   cal.innerHTML = ''; monthsRow.innerHTML = '';
   document.getElementById('rangeChip').textContent = `${DAYS} dagen`;
 
-  // Align end to today; build columns oldest -> newest, 7 rows each (Mon=0..Sun=6)
   const todayDate = new Date();
-  const jsDow = todayDate.getDay(); // 0=Sun
-  const isoDow = (jsDow + 6) % 7;   // 0=Mon
-  const totalCells = DAYS + isoDow + (6 - isoDow); // pad to full weeks
+  const jsDow = todayDate.getDay();
+  const isoDow = (jsDow + 6) % 7;
+  const totalCells = DAYS + isoDow + (6 - isoDow);
   const startOffset = totalCells - 1;
 
   let lastMonth = null;
-  let colCount = 0;
   for (let col = 0; col * 7 <= startOffset; col++){
     let monthLabelSet = false;
     for (let row = 0; row < 7; row++){
       const offset = startOffset - (col * 7 + row);
       const cell = document.createElement('div');
+      cell.className = 'day-cell';
       if (offset < 0 || offset >= DAYS + isoDow){
-        cell.className = 'day-cell'; cell.style.background = 'transparent';
+        cell.setAttribute('data-empty', '1');
         cal.appendChild(cell);
         continue;
       }
       const key = daysAgoKey(offset);
       const status = dayStatus(key);
-      cell.className = 'day-cell';
-      cell.setAttribute('data-status', status === 'none' ? '' : status);
+      const steps = stepsForDay(key);
+      if (status === 'future'){
+        cell.setAttribute('data-empty', '1');
+      } else {
+        const pct = steps !== null ? steps / STEP_GOAL : 0;
+        cell.style.background = steps !== null ? `rgba(var(--gold-rgb), ${goldAlpha(pct)})` : '';
+        if (status === 'confirmed') cell.setAttribute('data-ring', 'confirmed');
+        if (status === 'nudged') cell.setAttribute('data-ring', 'nudged');
+
+        cell.addEventListener('mouseenter', () => {
+          const stepsTxt = steps !== null ? `<b>${steps.toLocaleString('nl-NL')}</b> stappen` : 'geen data';
+          showTooltip(cell, `<b>${fmtDate(key)}</b><br>${STATUS_LABEL[status]} · ${stepsTxt}`);
+        });
+        cell.addEventListener('mouseleave', hideTooltip);
+      }
       cal.appendChild(cell);
 
       const m = new Date(key).getUTCMonth();
-      if (!monthLabelSet && (lastMonth === null || m !== lastMonth) && row <= 1){
+      if (!monthLabelSet && (lastMonth === null || m !== lastMonth) && row <= 1 && status !== 'future'){
         lastMonth = m; monthLabelSet = true;
       }
-
-      cell.addEventListener('mouseenter', () => {
-        const s = stepsForDay(key);
-        const stepsTxt = s !== null ? `${s.toLocaleString('nl-NL')} stappen` : 'geen stappen-data';
-        showTooltip(cell, `<b>${fmtDate(key)}</b> — ${STATUS_LABEL[status]}<br>${stepsTxt}`);
-      });
-      cell.addEventListener('mouseleave', hideTooltip);
     }
     const lbl = document.createElement('div');
     lbl.className = 'cal-month-lbl';
     lbl.textContent = monthLabelSet ? MONTHS_NL[lastMonth] : '';
     monthsRow.appendChild(lbl);
-    colCount++;
   }
 
   // Bar chart
@@ -446,13 +507,14 @@ function render(){
   }
   const maxVal = Math.max(STEP_GOAL * 1.15, ...last14.map(d => d.steps));
   const niceMax = Math.ceil(maxVal / 2000) * 2000;
+  const plotH = 190 - 26;
 
   const gridWrap = document.createElement('div');
   gridWrap.className = 'gridlines';
   [0, 0.25, 0.5, 0.75, 1].forEach(f => {
     const line = document.createElement('div');
     line.className = 'gridline';
-    line.style.bottom = (f * (180 - 24) ) + 'px';
+    line.style.bottom = (f * plotH) + 'px';
     const tick = document.createElement('div');
     tick.className = 'tick';
     tick.textContent = Math.round(niceMax * f).toLocaleString('nl-NL');
@@ -461,13 +523,11 @@ function render(){
   });
   chart.appendChild(gridWrap);
 
-  const goalPctFromBottom = (STEP_GOAL / niceMax) * (180 - 24);
   const goalLine = document.createElement('div');
   goalLine.className = 'goalline';
-  goalLine.style.bottom = goalPctFromBottom + 'px';
+  goalLine.style.bottom = ((STEP_GOAL / niceMax) * plotH) + 'px';
   const tag = document.createElement('div');
-  tag.className = 'tag';
-  tag.textContent = 'doel';
+  tag.className = 'tag'; tag.textContent = 'doel';
   goalLine.appendChild(tag);
   chart.appendChild(goalLine);
 
@@ -484,10 +544,8 @@ function render(){
     bar.addEventListener('mouseenter', () => showTooltip(bar, `<b>${fmtDate(d.key)}</b><br>${d.steps.toLocaleString('nl-NL')} stappen`));
     bar.addEventListener('mouseleave', hideTooltip);
     const lbl = document.createElement('div');
-    lbl.className = 'bar-label';
-    lbl.textContent = d.key.slice(8);
-    col.appendChild(bar);
-    col.appendChild(lbl);
+    lbl.className = 'bar-label'; lbl.textContent = d.key.slice(8);
+    col.appendChild(bar); col.appendChild(lbl);
     barsRow.appendChild(col);
   });
   chart.appendChild(barsRow);
