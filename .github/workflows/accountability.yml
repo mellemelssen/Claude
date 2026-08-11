@@ -1,0 +1,38 @@
+name: Whoop Accountability Check
+
+on:
+  schedule:
+    # Elk uur, het hele etmaal in UTC. Het script zelf bepaalt op basis van
+    # Europe/Amsterdam-tijd (DST-proof) of dit binnen de actieve uren valt,
+    # dus deze cron hoeft niet mee te schuiven met zomer-/wintertijd.
+    - cron: "0 * * * *"
+  workflow_dispatch: {}  # handmatig te triggeren via de Actions tab, handig om te testen
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r whoop-accountability/requirements.txt
+
+      - name: Run accountability check
+        env:
+          WHOOP_CLIENT_ID: ${{ secrets.WHOOP_CLIENT_ID }}
+          WHOOP_CLIENT_SECRET: ${{ secrets.WHOOP_CLIENT_SECRET }}
+          WHOOP_REFRESH_TOKEN: ${{ secrets.WHOOP_REFRESH_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          STEP_GOAL: "10000"
+          DAG_START_UUR: "7"
+          DAG_EIND_UUR: "22"
+        run: python whoop-accountability/whoop_accountability.py
