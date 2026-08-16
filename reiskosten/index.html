@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reiskosten</title>
+<style>
+  @font-face { font-family: 'system-ui-fallback'; src: local(system-ui); }
+
+  :root {
+    --bg: #14171c;
+    --surface: #1c2028;
+    --surface-2: #232833;
+    --border: #2d3340;
+    --text: #e8e6e1;
+    --muted: #8b93a1;
+    --muted-2: #5c6474;
+    --yellow: #ffc93c;
+    --yellow-dim: #4a3f1e;
+    --teal: #2dd4bf;
+    --teal-dim: #1a3a37;
+    --danger: #ff6b6b;
+    --danger-dim: #3a2020;
+    --radius: 10px;
+    --font-display: 'Oswald', 'Arial Narrow', sans-serif;
+    --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-image:
+      repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 38px,
+        rgba(255, 201, 60, 0.05) 38px,
+        rgba(255, 201, 60, 0.05) 70px
+      );
+  }
+
+  a { color: inherit; }
+
+  .wrap {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 24px 16px 80px;
+  }
+
+  header.top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .brand .mark {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    background: var(--yellow);
+    border-radius: 3px;
+    transform: rotate(45deg);
+    flex-shrink: 0;
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    font-size: 26px;
+    margin: 0;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 2px;
+  }
+
+  button {
+    font-family: var(--font-body);
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: transform 0.06s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  button:active { transform: scale(0.97); }
+
+  .btn-icon {
+    background: var(--surface-2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 9px 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .btn-icon:hover { color: var(--text); border-color: var(--muted-2); }
+
+  /* Formulier: snel een rit toevoegen */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .card h2 {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 0 0 16px;
+  }
+
+  form.rit-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field.span-2 { grid-column: 1 / -1; }
+
+  .field label {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .field input[type="text"],
+  .field input[type="date"],
+  .field input[type="number"] {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--text);
+    padding: 10px 11px;
+    font-size: 14px;
+    font-family: var(--font-body);
+    width: 100%;
+  }
+  .field input:focus {
+    outline: none;
+    border-color: var(--yellow);
+  }
+  .field input[type="number"] { font-family: var(--font-mono); }
+
+  .route-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: end;
+    gap: 8px;
+  }
+  .route-dash {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 12px;
+    color: var(--muted-2);
+    font-size: 16px;
+  }
+
+  .toggle-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    cursor: pointer;
+    user-select: none;
+    font-size: 13.5px;
+    color: var(--muted);
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+  .toggle input { display: none; }
+  .toggle .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--muted-2);
+    flex-shrink: 0;
+  }
+  .toggle.retour.checked {
+    border-color: var(--yellow);
+    color: var(--yellow);
+    background: rgba(255, 201, 60, 0.07);
+  }
+  .toggle.retour.checked .dot { background: var(--yellow); }
+  .toggle.elektrisch.checked {
+    border-color: var(--teal);
+    color: var(--teal);
+    background: rgba(45, 212, 191, 0.07);
+  }
+  .toggle.elektrisch.checked .dot { background: var(--teal); }
+
+  .form-footer {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+
+  .preview-amount {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .preview-amount strong {
+    color: var(--yellow);
+    font-size: 16px;
+  }
+
+  .btn-submit {
+    background: var(--yellow);
+    color: #1a1500;
+    font-weight: 700;
+    padding: 11px 22px;
+    font-size: 14px;
+    letter-spacing: 0.01em;
+  }
+  .btn-submit:hover { background: #ffd35c; }
+  .btn-submit:disabled {
+    background: var(--surface-2);
+    color: var(--muted-2);
+    cursor: not-allowed;
+  }
+
+  .err {
+    grid-column: 1 / -1;
+    color: var(--danger);
+    font-size: 13px;
+    display: none;
+  }
+  .err.show { display: block; }
+
+  /* Totalen strip */
+  .totals {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .totals .cell {
+    background: var(--surface);
+    padding: 16px 18px;
+  }
+  .totals .cell .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .totals .cell .value {
+    font-family: var(--font-mono);
+    font-size: 24px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+  .totals .cell.hero .value { color: var(--yellow); }
+
+  /* Ritten lijst */
+  .list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .list-header h2 { margin: 0; }
+
+  .rit {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .rit .datum {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    width: 74px;
+    flex-shrink: 0;
+  }
+
+  .rit .route {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .rit .route .van, .rit .route .naar {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .rit .route .line {
+    flex-shrink: 0;
+    width: 26px;
+    height: 1px;
+    background-image: linear-gradient(to right, var(--muted-2) 60%, transparent 0%);
+    background-size: 6px 1px;
+    background-repeat: repeat-x;
+    position: relative;
+  }
+  .rit .route .line::after {
+    content: '▸';
+    position: absolute;
+    right: -7px;
+    top: -8px;
+    color: var(--muted-2);
+    font-size: 11px;
+  }
+
+  .rit .tags {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 3px 7px;
+    border-radius: 5px;
+  }
+  .tag.retour { background: var(--yellow-dim); color: var(--yellow); }
+  .tag.elektrisch { background: var(--teal-dim); color: var(--teal); }
+
+  .rit .km {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--muted);
+    width: 70px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .rit .bedrag {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    width: 78px;
+    text-align: right;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rit .del {
+    background: transparent;
+    color: var(--muted-2);
+    border: none;
+    font-size: 16px;
+    padding: 4px 6px;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+  .rit .del:hover { color: var(--danger); }
+
+  .empty {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--muted);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+  }
+  .empty .mark-big {
+    font-size: 30px;
+    margin-bottom: 10px;
+    opacity: 0.5;
+  }
+  .empty p { margin: 4px 0; font-size: 13.5px; }
+
+  /* Instellingen modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 12, 16, 0.7);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    width: 100%;
+    max-width: 380px;
+  }
+  .modal h2 { margin-top: 0; }
+  .modal .field { margin-bottom: 14px; }
+  .modal .rate-input {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 0 11px;
+  }
+  .modal .rate-input span { color: var(--muted); font-size: 13px; }
+  .modal .rate-input input {
+    background: transparent;
+    border: none;
+    padding: 10px 0;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    width: 100%;
+  }
+  .modal .rate-input input:focus { outline: none; }
+  .modal .hint {
+    font-size: 11.5px;
+    color: var(--muted-2);
+    margin-top: 4px;
+  }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .btn-secondary {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 10px 16px;
+  }
+  .btn-secondary:hover { color: var(--text); }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 11px 18px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .toast .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--yellow); }
+
+  @media (max-width: 520px) {
+    form.rit-form { grid-template-columns: 1fr; }
+    .route-row { grid-template-columns: 1fr; }
+    .route-dash { display: none; }
+    .rit { flex-wrap: wrap; }
+    .rit .route { width: 100%; order: 1; }
+    .rit .datum { order: 0; }
+    .rit .tags { order: 2; }
+    .rit .km, .rit .bedrag { order: 3; }
+    .rit .del { order: 4; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--yellow);
+    outline-offset: 2px;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <div>
+        <h1>Reiskosten</h1>
+        <div class="subtitle">Kilometervergoeding bijhouden</div>
+      </div>
+    </div>
+    <button class="btn-icon" id="btn-instellingen" type="button">⚙ Instellingen</button>
+  </header>
+
+  <section class="card">
+    <h2>Nieuwe rit</h2>
+    <form class="rit-form" id="rit-form" novalidate>
+      <div class="field">
+        <label for="f-datum">Datum</label>
+        <input type="date" id="f-datum" required>
+      </div>
+      <div class="field"></div>
+
+      <div class="field span-2">
+        <div class="route-row">
+          <div class="field">
+            <label for="f-van">Van</label>
+            <input type="text" id="f-van" placeholder="Bijv. Thuis" required autocomplete="off">
+          </div>
+          <div class="route-dash" aria-hidden="true">→</div>
+          <div class="field">
+            <label for="f-naar">Naar</label>
+            <input type="text" id="f-naar" placeholder="Bijv. Kantoor" required autocomplete="off">
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="f-km">Afstand (enkele reis, km)</label>
+        <input type="number" id="f-km" min="0" step="0.1" placeholder="0" required inputmode="decimal">
+      </div>
+
+      <div class="field">
+        <label>Opties</label>
+        <div class="toggle-row">
+          <label class="toggle retour" id="toggle-retour">
+            <input type="checkbox" id="f-retour">
+            <span class="dot" aria-hidden="true"></span>
+            <span>Retour</span>
+          </label>
+          <label class="toggle elektrisch" id="toggle-elektrisch">
+            <input type="checkbox" id="f-elektrisch">
+            <span class="dot" aria-hidden="true"></span>
+            <span>Elektrisch</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="err" id="form-err">Vul een datum, van, naar en een afstand groter dan 0 in.</div>
+
+      <div class="form-footer">
+        <div class="preview-amount">Vergoeding: <strong id="preview-bedrag">€ 0,00</strong></div>
+        <button type="submit" class="btn-submit">Rit toevoegen</button>
+      </div>
+    </form>
+  </section>
+
+  <div class="totals" id="totals">
+    <div class="cell">
+      <div class="label">Ritten</div>
+      <div class="value" id="tot-ritten">0</div>
+    </div>
+    <div class="cell">
+      <div class="label">Totaal km</div>
+      <div class="value" id="tot-km">0</div>
+    </div>
+    <div class="cell hero">
+      <div class="label">Totale vergoeding</div>
+      <div class="value" id="tot-bedrag">€ 0,00</div>
+    </div>
+  </div>
+
+  <div class="list-header">
+    <h2 style="font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.04em; font-size: 15px; color: var(--muted);">Ritten</h2>
+  </div>
+
+  <div id="ritten-lijst"></div>
+</div>
+
+<!-- Instellingen modal -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal">
+    <h2 style="font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.04em; font-size: 15px; color: var(--muted); margin: 0 0 16px;">Tarieven</h2>
+
+    <div class="field">
+      <label for="i-standaard">Standaardtarief per km</label>
+      <div class="rate-input">
+        <span>€</span>
+        <input type="number" id="i-standaard" min="0" step="0.01" inputmode="decimal">
+        <span>/ km</span>
+      </div>
+      <div class="hint">Geldt voor ritten die niet als elektrisch zijn gemarkeerd.</div>
+    </div>
+
+    <div class="field">
+      <label for="i-elektrisch">Tarief elektrisch per km</label>
+      <div class="rate-input">
+        <span>€</span>
+        <input type="number" id="i-elektrisch" min="0" step="0.01" inputmode="decimal">
+        <span>/ km</span>
+      </div>
+      <div class="hint">Geldt voor ritten die als elektrisch zijn gemarkeerd.</div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-secondary" id="btn-annuleer" type="button">Annuleren</button>
+      <button class="btn-submit" id="btn-opslaan" type="button">Opslaan</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="dot" aria-hidden="true"></span><span id="toast-text"></span></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var LS_RITTEN = 'reiskosten_ritten_v1';
+  var LS_INSTELLINGEN = 'reiskosten_instellingen_v1';
+
+  var DEFAULT_INSTELLINGEN = {
+    tariefStandaard: 0.23,
+    tariefElektrisch: 0.23
+  };
+
+  function loadRitten() {
+    try {
+      var raw = localStorage.getItem(LS_RITTEN);
+      if (!raw) return [];
+      var parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      console.error('Kon ritten niet laden uit localStorage:', e);
+      return [];
+    }
+  }
+
+  function loadInstellingen() {
+    try {
+      var raw = localStorage.getItem(LS_INSTELLINGEN);
+      if (!raw) return Object.assign({}, DEFAULT_INSTELLINGEN);
+      var parsed = JSON.parse(raw);
+      return {
+        tariefStandaard: typeof parsed.tariefStandaard === 'number' ? parsed.tariefStandaard : DEFAULT_INSTELLINGEN.tariefStandaard,
+        tariefElektrisch: typeof parsed.tariefElektrisch === 'number' ? parsed.tariefElektrisch : DEFAULT_INSTELLINGEN.tariefElektrisch
+      };
+    } catch (e) {
+      console.error('Kon instellingen niet laden uit localStorage:', e);
+      return Object.assign({}, DEFAULT_INSTELLINGEN);
+    }
+  }
+
+  var state = {
+    ritten: loadRitten(),
+    instellingen: loadInstellingen()
+  };
+
+  function saveRitten() {
+    localStorage.setItem(LS_RITTEN, JSON.stringify(state.ritten));
+  }
+  function saveInstellingen() {
+    localStorage.setItem(LS_INSTELLINGEN, JSON.stringify(state.instellingen));
+  }
+
+  function euro(n) {
+    return '€ ' + n.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function berekenAfstand(rit) {
+    return rit.retour ? rit.km * 2 : rit.km;
+  }
+
+  function berekenVergoeding(rit) {
+    var tarief = rit.elektrisch ? state.instellingen.tariefElektrisch : state.instellingen.tariefStandaard;
+    return berekenAfstand(rit) * tarief;
+  }
+
+  function formatDatum(iso) {
+    var d = new Date(iso + 'T00:00:00');
+    if (isNaN(d.getTime())) return iso;
+    return d.toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit', year: '2-digit' });
+  }
+
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  // --- DOM refs ---
+  var form = document.getElementById('rit-form');
+  var fDatum = document.getElementById('f-datum');
+  var fVan = document.getElementById('f-van');
+  var fNaar = document.getElementById('f-naar');
+  var fKm = document.getElementById('f-km');
+  var fRetour = document.getElementById('f-retour');
+  var fElektrisch = document.getElementById('f-elektrisch');
+  var toggleRetour = document.getElementById('toggle-retour');
+  var toggleElektrisch = document.getElementById('toggle-elektrisch');
+  var formErr = document.getElementById('form-err');
+  var previewBedrag = document.getElementById('preview-bedrag');
+
+  var totRitten = document.getElementById('tot-ritten');
+  var totKm = document.getElementById('tot-km');
+  var totBedrag = document.getElementById('tot-bedrag');
+  var rittenLijst = document.getElementById('ritten-lijst');
+
+  var btnInstellingen = document.getElementById('btn-instellingen');
+  var modalBackdrop = document.getElementById('modal-backdrop');
+  var btnAnnuleer = document.getElementById('btn-annuleer');
+  var btnOpslaan = document.getElementById('btn-opslaan');
+  var iStandaard = document.getElementById('i-standaard');
+  var iElektrisch = document.getElementById('i-elektrisch');
+
+  var toast = document.getElementById('toast');
+  var toastText = document.getElementById('toast-text');
+  var toastTimer = null;
+
+  function showToast(msg) {
+    toastText.textContent = msg;
+    toast.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2200);
+  }
+
+  // vandaag als default datum
+  fDatum.valueAsDate = new Date();
+
+  toggleRetour.addEventListener('click', function () {
+    fRetour.checked = !fRetour.checked;
+    toggleRetour.classList.toggle('checked', fRetour.checked);
+    updatePreview();
+  });
+  toggleElektrisch.addEventListener('click', function () {
+    fElektrisch.checked = !fElektrisch.checked;
+    toggleElektrisch.classList.toggle('checked', fElektrisch.checked);
+    updatePreview();
+  });
+
+  fKm.addEventListener('input', updatePreview);
+
+  function updatePreview() {
+    var km = parseFloat(fKm.value);
+    if (isNaN(km) || km < 0) {
+      previewBedrag.textContent = euro(0);
+      return;
+    }
+    var tarief = fElektrisch.checked ? state.instellingen.tariefElektrisch : state.instellingen.tariefStandaard;
+    var afstand = fRetour.checked ? km * 2 : km;
+    previewBedrag.textContent = euro(afstand * tarief);
+  }
+
+  function render() {
+    // totalen
+    var totaalKm = 0;
+    var totaalBedrag = 0;
+    state.ritten.forEach(function (rit) {
+      totaalKm += berekenAfstand(rit);
+      totaalBedrag += berekenVergoeding(rit);
+    });
+
+    totRitten.textContent = state.ritten.length;
+    totKm.textContent = totaalKm.toLocaleString('nl-NL', { maximumFractionDigits: 1 });
+    totBedrag.textContent = euro(totaalBedrag);
+
+    // lijst
+    if (state.ritten.length === 0) {
+      rittenLijst.innerHTML =
+        '<div class="empty">' +
+          '<div class="mark-big">🛣️</div>' +
+          '<p><strong>Nog geen ritten geregistreerd.</strong></p>' +
+          '<p>Voeg hierboven je eerste rit toe om je kilometervergoeding te berekenen.</p>' +
+        '</div>';
+      return;
+    }
+
+    var sorted = state.ritten.slice().sort(function (a, b) {
+      return b.datum.localeCompare(a.datum) || b.createdAt - a.createdAt;
+    });
+
+    rittenLijst.innerHTML = sorted.map(function (rit) {
+      var afstand = berekenAfstand(rit);
+      var bedrag = berekenVergoeding(rit);
+      var tags = '';
+      if (rit.retour) tags += '<span class="tag retour">Retour</span>';
+      if (rit.elektrisch) tags += '<span class="tag elektrisch">Elektrisch</span>';
+
+      return (
+        '<div class="rit" data-id="' + rit.id + '">' +
+          '<div class="datum">' + formatDatum(rit.datum) + '</div>' +
+          '<div class="route">' +
+            '<span class="van">' + escapeHtml(rit.van) + '</span>' +
+            '<span class="line" aria-hidden="true"></span>' +
+            '<span class="naar">' + escapeHtml(rit.naar) + '</span>' +
+          '</div>' +
+          '<div class="tags">' + tags + '</div>' +
+          '<div class="km">' + afstand.toLocaleString('nl-NL', { maximumFractionDigits: 1 }) + ' km</div>' +
+          '<div class="bedrag">' + euro(bedrag) + '</div>' +
+          '<button class="del" type="button" data-del="' + rit.id + '" aria-label="Rit verwijderen">✕</button>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  function escapeHtml(s) {
+    var div = document.createElement('div');
+    div.textContent = s;
+    return div.innerHTML;
+  }
+
+  rittenLijst.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-del]');
+    if (!btn) return;
+    var id = btn.getAttribute('data-del');
+    state.ritten = state.ritten.filter(function (r) { return r.id !== id; });
+    saveRitten();
+    render();
+    showToast('Rit verwijderd');
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    var datum = fDatum.value;
+    var van = fVan.value.trim();
+    var naar = fNaar.value.trim();
+    var km = parseFloat(fKm.value);
+
+    var geldig = datum && van && naar && !isNaN(km) && km > 0;
+    formErr.classList.toggle('show', !geldig);
+    if (!geldig) return;
+
+    state.ritten.push({
+      id: uid(),
+      createdAt: Date.now(),
+      datum: datum,
+      van: van,
+      naar: naar,
+      km: km,
+      retour: fRetour.checked,
+      elektrisch: fElektrisch.checked
+    });
+    saveRitten();
+
+    form.reset();
+    fDatum.valueAsDate = new Date();
+    fRetour.checked = false;
+    fElektrisch.checked = false;
+    toggleRetour.classList.remove('checked');
+    toggleElektrisch.classList.remove('checked');
+    updatePreview();
+
+    render();
+    showToast('Rit toegevoegd');
+    fVan.focus();
+  });
+
+  // --- instellingen modal ---
+  function openModal() {
+    iStandaard.value = state.instellingen.tariefStandaard;
+    iElektrisch.value = state.instellingen.tariefElektrisch;
+    modalBackdrop.classList.add('open');
+  }
+  function closeModal() {
+    modalBackdrop.classList.remove('open');
+  }
+
+  btnInstellingen.addEventListener('click', openModal);
+  btnAnnuleer.addEventListener('click', closeModal);
+  modalBackdrop.addEventListener('click', function (e) {
+    if (e.target === modalBackdrop) closeModal();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && modalBackdrop.classList.contains('open')) closeModal();
+  });
+
+  btnOpslaan.addEventListener('click', function () {
+    var std = parseFloat(iStandaard.value);
+    var elek = parseFloat(iElektrisch.value);
+    if (isNaN(std) || std < 0 || isNaN(elek) || elek < 0) {
+      showToast('Vul geldige tarieven in (0 of hoger)');
+      return;
+    }
+    state.instellingen.tariefStandaard = std;
+    state.instellingen.tariefElektrisch = elek;
+    saveInstellingen();
+    closeModal();
+    updatePreview();
+    render();
+    showToast('Tarieven opgeslagen');
+  });
+
+  render();
+  updatePreview();
+})();
+</script>
+</body>
+</html>
